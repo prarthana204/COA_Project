@@ -1,0 +1,17 @@
+# GHDL working library and build artifacts
+work-obj08.cf
+work-obj93.cf
+*.o
+*.cf
+*.exe
+*.ghw
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Optional: uncomment if you do not want to track generated VCD waveforms
+# REPORT/output_screenshots/*.vcd
