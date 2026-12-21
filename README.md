@@ -86,21 +86,21 @@ A simplified 32-bit single-cycle RISC-V processor is designed and simulated in V
 
 ## Processor Architecture
 
-The top-level entity [`riscv_processor.vhd`](VHDL/riscv_processor.vhd) structurally connects all functional units into a classic single-cycle datapath:
+The top-level entity [`riscv_processor.vhdl`](VHDL/riscv_processor.vhdl) structurally connects all functional units into a classic single-cycle datapath:
 
-1. **Program Counter (`program_counter.vhd`):** 32-bit register that holds the current instruction address, resets synchronously to `0x00000000` when `rst = '1'`, and latches `pc_next` on each rising clock edge.
-2. **Instruction Memory (`instruction_memory.vhd`):** 32-word combinational ROM addressed by `addr(6 downto 2)`, preloaded with a 13-instruction verification program exercising `LW`, `ADD`, `SW`, `BEQ` (both not-taken and taken), and `x0` protection.
-3. **Control Unit (`control_unit.vhd`):** Combinational decoder that inspects `opcode`, `funct3`, and `funct7` and drives `reg_write`, `alu_src`, `mem_read`, `mem_write`, `mem_to_reg`, `branch`, and `alu_ctrl`.
-4. **Register File (`register_file.vhd`):** 32 registers of 32 bits each with two combinational read ports (`rs1`, `rs2`) and one synchronous write port (`rd`, active on rising clock edge when `reg_write = '1'`). Reads from `x0` always return `0`, and writes to `x0` are ignored.
-5. **Immediate Generator (`immediate_generator.vhd`):** Extracts and sign-extends 32-bit immediates for **I-type** (`LW`), **S-type** (`SW`), and **B-type** (`BEQ`) instructions. Returns `0` for other opcodes (including R-type `ADD`).
-6. **Arithmetic Logic Unit (`alu.vhd`):** 32-bit combinational ALU supporting:
+1. **Program Counter (`program_counter.vhdl`):** 32-bit register that holds the current instruction address, resets synchronously to `0x00000000` when `rst = '1'`, and latches `pc_next` on each rising clock edge.
+2. **Instruction Memory (`instruction_memory.vhdl`):** 32-word combinational ROM addressed by `addr(6 downto 2)`, preloaded with a 13-instruction verification program exercising `LW`, `ADD`, `SW`, `BEQ` (both not-taken and taken), and `x0` protection.
+3. **Control Unit (`control_unit.vhdl`):** Combinational decoder that inspects `opcode`, `funct3`, and `funct7` and drives `reg_write`, `alu_src`, `mem_read`, `mem_write`, `mem_to_reg`, `branch`, and `alu_ctrl`.
+4. **Register File (`register_file.vhdl`):** 32 registers of 32 bits each with two combinational read ports (`rs1`, `rs2`) and one synchronous write port (`rd`, active on rising clock edge when `reg_write = '1'`). Reads from `x0` always return `0`, and writes to `x0` are ignored.
+5. **Immediate Generator (`immediate_generator.vhdl`):** Extracts and sign-extends 32-bit immediates for **I-type** (`LW`), **S-type** (`SW`), and **B-type** (`BEQ`) instructions. Returns `0` for other opcodes (including R-type `ADD`).
+6. **Arithmetic Logic Unit (`alu.vhdl`):** 32-bit combinational ALU supporting:
    - `"000"` — `ADD` (`a + b`)
    - `"001"` — `SUB` (`a - b`, used by `BEQ` with `zero`)
    - `"010"` — `AND` (`a and b`)
    - `"011"` — `OR` (`a or b`)
    - `"100"` — `EQ` (`1` if `a = b`, else `0`)
    - Outputs `zero = '1'` whenever `result = 0x00000000`.
-7. **Data Memory (`data_memory.vhd`):** 32-word RAM addressed by `addr(6 downto 2)`. Supports combinational reads (`mem_read = '1'`) and synchronous writes (`mem_write = '1'` on rising edge). Preloaded at `0x00 = 10`, `0x04 = 20`, and `0x08 = 30`.
+7. **Data Memory (`data_memory.vhdl`):** 32-word RAM addressed by `addr(6 downto 2)`. Supports combinational reads (`mem_read = '1'`) and synchronous writes (`mem_write = '1'` on rising edge). Preloaded at `0x00 = 10`, `0x04 = 20`, and `0x08 = 30`.
 8. **Multiplexers:**
    - **ALU Operand B Mux:** Selects `imm_ext` when `alu_src = '1'`, else `read_data2`.
    - **Write-Back Mux:** Selects `mem_read_data` when `mem_to_reg = '1'`, else `alu_result`.
@@ -108,19 +108,19 @@ The top-level entity [`riscv_processor.vhd`](VHDL/riscv_processor.vhd) structura
 
 ```mermaid
 flowchart LR
-    PC["Program Counter\n(program_counter.vhd)"] --> IMEM["Instruction Memory\n(instruction_memory.vhd)"]
+    PC["Program Counter\n(program_counter.vhdl)"] --> IMEM["Instruction Memory\n(instruction_memory.vhdl)"]
     PC --> ADD4["PC + 4 Adder"]
     PC --> ADDB["PC + Imm Adder"]
 
-    IMEM -->|"opcode, funct3, funct7"| CTRL["Control Unit\n(control_unit.vhd)"]
-    IMEM -->|"rs1, rs2, rd"| RF["Register File\n(register_file.vhd)"]
-    IMEM -->|"instruction[31:0]"| IMM["Immediate Generator\n(immediate_generator.vhd)"]
+    IMEM -->|"opcode, funct3, funct7"| CTRL["Control Unit\n(control_unit.vhdl)"]
+    IMEM -->|"rs1, rs2, rd"| RF["Register File\n(register_file.vhdl)"]
+    IMEM -->|"instruction[31:0]"| IMM["Immediate Generator\n(immediate_generator.vhdl)"]
 
     IMM -->|"imm_ext"| ADDB
     IMM -->|"imm_ext"| ALUMUX{"ALU Src Mux"}
-    RF -->|"read_data1"| ALU["ALU\n(alu.vhd)"]
+    RF -->|"read_data1"| ALU["ALU\n(alu.vhdl)"]
     RF -->|"read_data2"| ALUMUX
-    RF -->|"read_data2"| DMEM["Data Memory\n(data_memory.vhd)"]
+    RF -->|"read_data2"| DMEM["Data Memory\n(data_memory.vhdl)"]
     ALUMUX -->|"alu_operand_b"| ALU
 
     ALU -->|"alu_result"| DMEM
@@ -199,18 +199,18 @@ flowchart LR
 RISC_V_Processor/
 │
 ├── VHDL/
-│   ├── program_counter.vhd        # 32-bit Program Counter with synchronous reset
-│   ├── instruction_memory.vhd     # Word-addressed ROM with 13-instruction test program
-│   ├── register_file.vhd          # 32 x 32-bit Register File (x0 hardwired to 0)
-│   ├── immediate_generator.vhd    # I/S/B-type sign-extending Immediate Generator
-│   ├── alu.vhd                    # 32-bit ALU (ADD, SUB, AND, OR, EQ)
-│   ├── control_unit.vhd           # Instruction decoder and control signal generator
-│   ├── data_memory.vhd            # Word-addressed RAM (preloaded at 0x00, 0x04, 0x08)
-│   └── riscv_processor.vhd        # Top-level single-cycle processor datapath
+│   ├── program_counter.vhdl        # 32-bit Program Counter with synchronous reset
+│   ├── instruction_memory.vhdl     # Word-addressed ROM with 13-instruction test program
+│   ├── register_file.vhdl          # 32 x 32-bit Register File (x0 hardwired to 0)
+│   ├── immediate_generator.vhdl    # I/S/B-type sign-extending Immediate Generator
+│   ├── alu.vhdl                    # 32-bit ALU (ADD, SUB, AND, OR, EQ)
+│   ├── control_unit.vhdl           # Instruction decoder and control signal generator
+│   ├── data_memory.vhdl            # Word-addressed RAM (preloaded at 0x00, 0x04, 0x08)
+│   └── riscv_processor.vhdl        # Top-level single-cycle processor datapath
 │
 ├── TESTBENCH/
-│   ├── alu_testbench.vhd                # Self-checking ALU testbench (10 tests)
-│   └── riscv_processor_testbench.vhd    # Self-checking processor testbench (37 checks)
+│   ├── alu_testbench.vhdl                # Self-checking ALU testbench (10 tests)
+│   └── riscv_processor_testbench.vhdl    # Self-checking processor testbench (37 checks)
 │
 ├── REPORT/
 │   └── output_screenshots/
@@ -262,16 +262,16 @@ run_simulation.bat
 You can also double-click `run_simulation.bat` in Windows Explorer. It performs the following steps in dependency order:
 
 ```cmd
-ghdl -a --std=08 VHDL\program_counter.vhd
-ghdl -a --std=08 VHDL\instruction_memory.vhd
-ghdl -a --std=08 VHDL\register_file.vhd
-ghdl -a --std=08 VHDL\immediate_generator.vhd
-ghdl -a --std=08 VHDL\alu.vhd
-ghdl -a --std=08 VHDL\control_unit.vhd
-ghdl -a --std=08 VHDL\data_memory.vhd
-ghdl -a --std=08 VHDL\riscv_processor.vhd
-ghdl -a --std=08 TESTBENCH\alu_testbench.vhd
-ghdl -a --std=08 TESTBENCH\riscv_processor_testbench.vhd
+ghdl -a --std=08 VHDL\program_counter.vhdl
+ghdl -a --std=08 VHDL\instruction_memory.vhdl
+ghdl -a --std=08 VHDL\register_file.vhdl
+ghdl -a --std=08 VHDL\immediate_generator.vhdl
+ghdl -a --std=08 VHDL\alu.vhdl
+ghdl -a --std=08 VHDL\control_unit.vhdl
+ghdl -a --std=08 VHDL\data_memory.vhdl
+ghdl -a --std=08 VHDL\riscv_processor.vhdl
+ghdl -a --std=08 TESTBENCH\alu_testbench.vhdl
+ghdl -a --std=08 TESTBENCH\riscv_processor_testbench.vhdl
 
 ghdl -e --std=08 alu_testbench
 ghdl -r --std=08 alu_testbench --vcd=REPORT\output_screenshots\alu.vcd
@@ -298,7 +298,7 @@ Both testbenches are finite, self-checking, and terminate cleanly without infini
 | `alu_testbench` | **10** | **0** | `100 ns` | `REPORT/output_screenshots/alu.vcd` | PASS |
 | `riscv_processor_testbench` | **37** | **0** | `140 ns` | `REPORT/output_screenshots/riscv_processor.vcd` | PASS |
 
-### Preloaded Test Program Trace (`instruction_memory.vhd`)
+### Preloaded Test Program Trace (`instruction_memory.vhdl`)
 
 Initial Data Memory: `Mem[0x00] = 10`, `Mem[0x04] = 20`, `Mem[0x08] = 30`.
 

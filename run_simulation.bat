@@ -24,14 +24,14 @@ if not exist "REPORT\output_screenshots" (
 
 echo [1/6] Analyzing VHDL source files in dependency order (VHDL-2008)...
 for %%F in (
-    "VHDL\program_counter.vhd"
-    "VHDL\instruction_memory.vhd"
-    "VHDL\register_file.vhd"
-    "VHDL\immediate_generator.vhd"
-    "VHDL\alu.vhd"
-    "VHDL\control_unit.vhd"
-    "VHDL\data_memory.vhd"
-    "VHDL\riscv_processor.vhd"
+    "VHDL\program_counter.vhdl"
+    "VHDL\instruction_memory.vhdl"
+    "VHDL\register_file.vhdl"
+    "VHDL\immediate_generator.vhdl"
+    "VHDL\alu.vhdl"
+    "VHDL\control_unit.vhdl"
+    "VHDL\data_memory.vhdl"
+    "VHDL\riscv_processor.vhdl"
 ) do (
     echo   - Analyzing %%~F
     ghdl -a --std=08 %%F
@@ -45,8 +45,8 @@ for %%F in (
 echo.
 echo [2/6] Analyzing testbench files...
 for %%F in (
-    "TESTBENCH\alu_testbench.vhd"
-    "TESTBENCH\riscv_processor_testbench.vhd"
+    "TESTBENCH\alu_testbench.vhdl"
+    "TESTBENCH\riscv_processor_testbench.vhdl"
 ) do (
     echo   - Analyzing %%~F
     ghdl -a --std=08 %%F
